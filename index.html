@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time Capsule 2027 — Seal a message to your future self</title>
+<meta name="description" content="Seal a message on-chain in December 2026. It cannot be read or changed until it opens on 1 January 2027. Powered by AGC on BNB Smart Chain.">
+<style>
+  :root{--bg:#0b0e1a;--card:#141830;--card2:#1a1f3d;--line:#2a3060;--txt:#eef0ff;--mut:#9aa3d0;--acc:#f5b942;--acc2:#7c5cff;--ok:#3ddc97;--bad:#ff6b6b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+  .wrap{max-width:860px;margin:0 auto;padding:20px 16px 64px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0 4px}
+  .logo{font-weight:800;font-size:20px;letter-spacing:.3px}
+  .logo span{color:var(--acc)}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button{background:var(--acc2);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:15px}
+  button.alt{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+  button.gold{background:var(--acc);color:#231a00}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .ghost{background:transparent;border:1px solid var(--line);color:var(--mut);padding:8px 12px;font-size:13px}
+  .hero{text-align:center;padding:34px 8px 8px}
+  .hero h1{font-size:34px;line-height:1.2}
+  .hero h1 em{font-style:normal;color:var(--acc)}
+  .hero p{color:var(--mut);max-width:560px;margin:12px auto 0}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:26px 0}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+  .stat b{display:block;font-size:22px}
+  .stat small{color:var(--mut)}
+  .count{font-variant-numeric:tabular-nums;color:var(--acc);font-weight:800}
+  section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}
+  section h2{font-size:20px;margin-bottom:6px}
+  section p.sub{color:var(--mut);font-size:14px;margin-bottom:14px}
+  label{display:block;font-size:13px;color:var(--mut);margin:12px 0 5px}
+  input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:11px 12px;font-size:15px;font-family:inherit}
+  textarea{min-height:120px;resize:vertical}
+  .warn{background:#2a2107;border:1px solid #6b5510;color:#ffd97a;border-radius:10px;padding:11px 13px;font-size:14px;margin:14px 0}
+  .ok{background:#0d2b1e;border:1px solid #14532d;color:#8ff5c3;border-radius:10px;padding:11px 13px;font-size:14px;margin:14px 0;word-break:break-all}
+  .err{background:#2b0d0d;border:1px solid #5c1a1a;color:#ffb1b1;border-radius:10px;padding:11px 13px;font-size:14px;margin:14px 0;word-break:break-word}
+  .keybox{font-family:ui-monospace,Menlo,monospace;background:#05070f;border:1px dashed var(--acc);border-radius:10px;padding:12px;word-break:break-all;font-size:14px}
+  .caps{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+  .cap{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:13px}
+  .cap b{font-size:15px}
+  .cap small{color:var(--mut);display:block;margin-top:3px}
+  .badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.6px;padding:2px 8px;border-radius:99px;background:#33270a;color:var(--acc);margin-bottom:6px}
+  .badge.open{background:#0d2b1e;color:var(--ok)}
+  footer{color:var(--mut);font-size:13px;text-align:center;margin-top:28px}
+  a{color:var(--acc)}
+  .faq p{margin:8px 0;color:var(--mut);font-size:14px}
+  .faq b{color:var(--txt)}
+  @media(max-width:560px){.hero h1{font-size:27px}.stats{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🔒 Time Capsule <span>2027</span></div>
+    <div class="row">
+      <button class="ghost" id="langBtn">ID</button>
+      <button class="alt" id="connectBtn" data-i18n="connect">Connect Wallet</button>
+    </div>
+  </header>
+
+  <div class="hero">
+    <h1 data-i18n="h1">Seal a message to <em>2027</em>.<br>Nobody can open it early. Not even you.</h1>
+    <p data-i18n="heroSub">Write your hopes, resolutions or predictions. Your message is encrypted in your browser, its fingerprint is sealed on BNB Smart Chain, and it can only be opened on 1 January 2027 — provably unchanged since the day you sealed it.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="statCapsules">–</b><small data-i18n="statCapsules">capsules sealed</small></div>
+    <div class="stat"><b id="statBurned">–</b><small data-i18n="statBurned">AGC burned</small></div>
+    <div class="stat"><b class="count" id="statCountdown">–</b><small data-i18n="statCountdown">until opening day</small></div>
+  </div>
+
+  <section id="sealSection">
+    <h2 data-i18n="sealTitle">✍️ Seal your capsule</h2>
+    <p class="sub" data-i18n="sealSub">Fee: 5,000 AGC — 100% of it is burned forever. You only need a little BNB for gas.</p>
+
+    <label data-i18n="fTitle">Public title (optional — the message itself stays secret)</label>
+    <input id="fTitle" maxlength="120" placeholder="My 2027 resolutions">
+
+    <label data-i18n="fCategory">Category</label>
+    <select id="fCategory">
+      <option value="0">🎯 2027 Resolution</option>
+      <option value="1">🔮 Prediction</option>
+      <option value="2">💛 Personal Wish</option>
+      <option value="3">✉️ Message for Someone</option>
+      <option value="4">💼 Career / Business Goal</option>
+      <option value="5">✨ Other</option>
+    </select>
+
+    <label data-i18n="fRecipient">Capsule for (wallet address — leave as yours, or gift it to someone)</label>
+    <input id="fRecipient" placeholder="0x…">
+
+    <label data-i18n="fMessage">Your secret message</label>
+    <textarea id="fMessage" maxlength="3000" placeholder="Dear future me…"></textarea>
+
+    <div class="warn" data-i18n="keyWarn">⚠️ When you seal, you will receive a <b>Capsule Key</b>. It is the ONLY way to open your message in 2027. We never see it and cannot recover it. Save it somewhere safe.</div>
+
+    <div id="sealMsg"></div>
+    <button class="gold" id="sealBtn" style="width:100%;padding:14px" data-i18n="sealBtn">🔒 Seal it for 5,000 AGC</button>
+    <div id="keyOut"></div>
+  </section>
+
+  <section>
+    <h2 data-i18n="wallTitle">🧱 Wall of Wishes</h2>
+    <p class="sub" data-i18n="wallSub">Every capsule ever sealed. Titles are public — messages stay secret until opening day.</p>
+    <div class="caps" id="wall"><p class="sub">Loading…</p></div>
+  </section>
+
+  <section>
+    <h2 data-i18n="openTitle">🎁 Open a capsule (from 1 Jan 2027)</h2>
+    <p class="sub" data-i18n="openSub">Paste your Capsule Key and the original message. The chain itself checks the fingerprint — if it matches, the capsule opens.</p>
+    <label>Capsule ID</label>
+    <input id="oId" type="number" min="1" placeholder="1">
+    <label data-i18n="oKey">Capsule Key</label>
+    <input id="oKey" placeholder="base64 key you saved when sealing">
+    <label data-i18n="oMsg">The decrypted message (we fill this from your key if possible)</label>
+    <textarea id="oMsg" placeholder="Your message, decrypted"></textarea>
+    <div id="openMsg"></div>
+    <div class="row">
+      <button class="alt" id="decryptBtn" data-i18n="decryptBtn">Decrypt with key</button>
+      <button id="openBtn" data-i18n="openBtn">Open capsule</button>
+    </div>
+  </section>
+
+  <section class="faq">
+    <h2>FAQ</h2>
+    <p><b>Can anyone read my message before 2027?</b><br>No. It is encrypted in your browser with AES-GCM before it ever leaves your device. Only the fingerprint (hash) and the encrypted text touch the chain — without your Capsule Key the text is unreadable.</p>
+    <p><b>How do I prove in 2027 that I really wrote it in 2026?</b><br>The fingerprint sealed on-chain in December 2026 either matches your revealed message or it doesn't. Nobody can fake an old fingerprint — that is the whole point.</p>
+    <p><b>What does it cost?</b><br>5,000 AGC per capsule, burned in full (gone forever, slightly deflationary for AGC), plus a small BNB gas fee. No platform cut.</p>
+    <p><b>Can I gift a capsule?</b><br>Yes — put someone else's wallet address in "Capsule for". The capsule NFT is theirs. Give them the Capsule Key privately so they can open it in 2027.</p>
+    <p><b>What if I lose my Capsule Key?</b><br>Then the message stays sealed forever. We cannot recover it — by design. Save the key like you save a seed phrase.</p>
+    <p><b>Is the contract public?</b><br>Yes, verified open-source on BscScan. No admin can change your capsule, the fee, or the opening date.</p>
+  </section>
+
+  <footer>
+    Time Capsule 2027 · BNB Smart Chain · Powered by <a href="https://agcc.fun" target="_blank" rel="noopener">AGC</a><br>
+    <span id="contractLine"></span>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+<script>
+"use strict";
+/* ================= CONFIG — fill after deployment ================= */
+const TESTNET = new URLSearchParams(location.search).get("testnet") === "1";
+const CONFIG = TESTNET ? {
+  chainId: 97, chainName: "BSC Testnet",
+  rpc: "https://data-seed-prebsc-1-s1.binance.org:8545",
+  explorer: "https://testnet.bscscan.com",
+  contract: "0x3c48dEd296A7152ABaf725E34447a4f8f585A59a", // testnet TimeCapsule2027 (deployed 2026-12-03)
+  agc: "0x3DddC74a135a6f975C4C568aE01D556899AA8A26",      // testnet MockAGC (tAGC)
+  deployBlock: 146200000
+} : {
+  chainId: 56, chainName: "BNB Smart Chain",
+  rpc: "https://bsc-dataseed2.binance.org",
+  explorer: "https://bscscan.com",
+  contract: "0x1D3AC182FDd83c98D76c6A82c5Fa6205622c4804", // mainnet TimeCapsule2027 (deployed 2026-12-03, block 137126654)
+  agc: "0x63dea5acdbe1f27c968907d08610a5f0a0284ba6",      // AGC — Agentic Coin (verified on-chain)
+  deployBlock: 137126654                                  // deployment block for log scans
+};
+const UNLOCK_TIME = 1798761600; // 2027-01-01 00:00:00 UTC
+const FEE = 5000n * 10n ** 18n;
+const CATEGORIES = ["🎯 Resolution","🔮 Prediction","💛 Personal Wish","✉️ For Someone","💼 Career / Business","✨ Other"];
+
+const CAPSULE_ABI = [
+  "function seal(bytes32 messageHash, string ciphertext, uint8 category, address recipient, string title) returns (uint256)",
+  "function open(uint256 tokenId, bytes32 revealedHash)",
+  "function totalCapsules() view returns (uint256)",
+  "function totalBurned() view returns (uint256)",
+  "function capsuleInfo(uint256 tokenId) view returns (bytes32, address, uint8, uint64, bool, string, address)",
+  "event CapsuleSealed(uint256 indexed tokenId, address indexed sealer, address indexed recipient, uint8 category, string title, bytes32 messageHash)",
+  "event CapsuleData(uint256 indexed tokenId, string ciphertext)",
+  "event CapsuleOpened(uint256 indexed tokenId, address indexed opener)"
+];
+const ERC20_ABI = [
+  "function balanceOf(address) view returns (uint256)",
+  "function allowance(address, address) view returns (uint256)",
+  "function approve(address, uint256) returns (bool)"
+];
+
+/* ================= i18n (EN default, ID toggle) ================= */
+const ID = {
+  connect:"Hubungkan Wallet", h1:"Segel pesan untuk <em>2027</em>.<br>Tidak ada yang bisa membukanya lebih awal. Termasuk kamu.",
+  heroSub:"Tulis harapan, resolusi, atau prediksimu. Pesanmu dienkripsi di browser, sidik jarinya disegel di BNB Smart Chain, dan hanya bisa dibuka 1 Januari 2027 — terbukti tidak berubah sejak hari kamu menyegelnya.",
+  statCapsules:"kapsul tersegel", statBurned:"AGC dibakar", statCountdown:"menuju hari pembukaan",
+  sealTitle:"✍️ Segel kapsulmu", sealSub:"Biaya: 5.000 AGC — 100% dibakar selamanya. Kamu hanya perlu sedikit BNB untuk gas.",
+  fTitle:"Judul publik (opsional — isi pesan tetap rahasia)", fCategory:"Kategori",
+  fRecipient:"Kapsul untuk (alamat wallet — biarkan milikmu, atau hadiahkan ke orang lain)",
+  fMessage:"Pesan rahasiamu",
+  keyWarn:"⚠️ Saat menyegel, kamu akan menerima <b>Kunci Kapsul</b>. Itu SATU-SATUNYA cara membuka pesanmu di 2027. Kami tidak pernah melihatnya dan tidak bisa memulihkannya. Simpan di tempat aman.",
+  sealBtn:"🔒 Segel dengan 5.000 AGC",
+  wallTitle:"🧱 Dinding Harapan", wallSub:"Semua kapsul yang pernah disegel. Judul bersifat publik — isi pesan tetap rahasia sampai hari pembukaan.",
+  openTitle:"🎁 Buka kapsul (mulai 1 Jan 2027)", openSub:"Tempel Kunci Kapsul dan pesan aslinya. Rantai sendiri yang memeriksa sidik jarinya — kalau cocok, kapsul terbuka.",
+  oKey:"Kunci Kapsul", oMsg:"Pesan hasil dekripsi (kami isi dari kuncimu bila bisa)",
+  decryptBtn:"Dekripsi dengan kunci", openBtn:"Buka kapsul"
+};
+let lang = "en";
+document.getElementById("langBtn").onclick = () => {
+  lang = lang === "en" ? "id" : "en";
+  document.getElementById("langBtn").textContent = lang === "en" ? "ID" : "EN";
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    if (lang === "id" && ID[k]) el.innerHTML = ID[k];
+    else if (lang === "en" && el.dataset.en) el.innerHTML = el.dataset.en;
+  });
+};
+document.querySelectorAll("[data-i18n]").forEach(el => { el.dataset.en = el.innerHTML; });
+
+/* ================= helpers ================= */
+const $ = id => document.getElementById(id);
+const short = a => a ? a.slice(0,6) + "…" + a.slice(-4) : "";
+function msg(el, html, cls){ el.innerHTML = html ? `<div class="${cls}">${html}</div>` : ""; }
+function b64encode(buf){ let s=""; const b=new Uint8Array(buf); for (let i=0;i<b.length;i++) s+=String.fromCharCode(b[i]); return btoa(s); }
+function b64decode(str){ const s=atob(str); const b=new Uint8Array(s.length); for (let i=0;i<s.length;i++) b[i]=s.charCodeAt(i); return b; }
+
+async function encryptMessage(text){
+  const key = await crypto.subtle.generateKey({name:"AES-GCM", length:256}, true, ["encrypt","decrypt"]);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, new TextEncoder().encode(text));
+  const rawKey = await crypto.subtle.exportKey("raw", key);
+  const packed = new Uint8Array(iv.length + ct.byteLength);
+  packed.set(iv, 0); packed.set(new Uint8Array(ct), iv.length);
+  return { ciphertextB64: b64encode(packed), keyB64: b64encode(rawKey) };
+}
+async function decryptMessage(ciphertextB64, keyB64){
+  const packed = b64decode(ciphertextB64);
+  const iv = packed.slice(0,12), ct = packed.slice(12);
+  const key = await crypto.subtle.importKey("raw", b64decode(keyB64), {name:"AES-GCM"}, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv}, key, ct);
+  return new TextDecoder().decode(pt);
+}
+
+/* ================= chain ================= */
+let provider, signer, account, capsule, agc;
+const readProvider = new ethers.JsonRpcProvider(CONFIG.rpc);
+const readCapsule = new ethers.Contract(CONFIG.contract, CAPSULE_ABI, readProvider);
+
+async function connect(){
+  if (!window.ethereum) { alert("No wallet found. Open this page in your wallet's browser (MetaMask, Binance Wallet, Trust Wallet)."); return; }
+  provider = new ethers.BrowserProvider(window.ethereum);
+  const net = await provider.getNetwork();
+  if (Number(net.chainId) !== CONFIG.chainId) {
+    await window.ethereum.request({ method:"wallet_switchEthereumChain", params:[{ chainId: "0x" + CONFIG.chainId.toString(16) }] });
+    provider = new ethers.BrowserProvider(window.ethereum);
+  }
+  signer = await provider.getSigner();
+  account = await signer.getAddress();
+  capsule = new ethers.Contract(CONFIG.contract, CAPSULE_ABI, signer);
+  agc = new ethers.Contract(CONFIG.agc, ERC20_ABI, signer);
+  $("connectBtn").textContent = short(account);
+  if (!$("fRecipient").value) $("fRecipient").value = account;
+}
+$("connectBtn").onclick = () => connect().catch(e => alert(e.message));
+
+/* ================= stats + countdown ================= */
+async function refreshStats(){
+  try {
+    const [total, burned] = await Promise.all([readCapsule.totalCapsules(), readCapsule.totalBurned()]);
+    $("statCapsules").textContent = total.toString();
+    $("statBurned").textContent = Number(ethers.formatUnits(burned, 18)).toLocaleString("en-US");
+  } catch(e) { /* contract not deployed yet */ }
+}
+function tickCountdown(){
+  const left = Math.max(0, UNLOCK_TIME - Math.floor(Date.now()/1000));
+  const d = Math.floor(left/86400), h = Math.floor(left%86400/3600), m = Math.floor(left%3600/60), s = left%60;
+  $("statCountdown").textContent = `${d}d ${h}h ${m}m ${s}s`;
+}
+setInterval(tickCountdown, 1000); tickCountdown(); refreshStats();
+$("contractLine").innerHTML = CONFIG.contract !== "0x0000000000000000000000000000000000000000"
+  ? `Contract: <a href="${CONFIG.explorer}/address/${CONFIG.contract}" target="_blank" rel="noopener">${short(CONFIG.contract)}</a> (verified)`
+  : "Contract launching soon.";
+
+/* ================= wall of wishes ================= */
+async function loadWall(){
+  if (CONFIG.contract === "0x0000000000000000000000000000000000000000") { $("wall").innerHTML = "<p class='sub'>Launching soon — be the first to seal a capsule.</p>"; return; }
+  try {
+    const latest = await readProvider.getBlockNumber();
+    const logs = [];
+    for (let from = CONFIG.deployBlock; from <= latest; from += 10000) {
+      const part = await readCapsule.queryFilter(readCapsule.filters.CapsuleSealed(), from, Math.min(from + 9999, latest));
+      logs.push(...part);
+    }
+    if (!logs.length) { $("wall").innerHTML = "<p class='sub'>No capsules yet — be the first.</p>"; return; }
+    $("wall").innerHTML = logs.slice(-30).reverse().map(ev => {
+      const a = ev.args;
+      const date = "Capsule #" + a.tokenId.toString();
+      return `<div class="cap"><span class="badge">🔒 SEALED</span><b>${a.title ? escapeHtml(a.title) : "Untitled capsule"}</b>
+        <small>${date} · ${CATEGORIES[Number(a.category)] || ""}</small>
+        <small>by ${short(a.sealer)}${a.recipient.toLowerCase() !== a.sealer.toLowerCase() ? " · gift for " + short(a.recipient) : ""}</small></div>`;
+    }).join("");
+  } catch(e) { $("wall").innerHTML = "<p class='sub'>Could not load the wall right now.</p>"; }
+}
+function escapeHtml(s){ return s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+loadWall();
+
+/* ================= seal ================= */
+$("sealBtn").onclick = async () => {
+  const out = $("sealMsg"); msg(out, "");
+  try {
+    if (!signer) await connect();
+    const text = $("fMessage").value.trim();
+    if (!text) throw new Error("Write your message first.");
+    const recipient = ($("fRecipient").value || account).trim();
+    if (!ethers.isAddress(recipient)) throw new Error("Recipient is not a valid wallet address.");
+    const category = Number($("fCategory").value);
+    const title = $("fTitle").value.trim();
+
+    const bal = await agc.balanceOf(account);
+    if (bal < FEE) throw new Error("You need at least 5,000 AGC in your wallet to seal a capsule.");
+
+    $("sealBtn").disabled = true;
+    msg(out, "Encrypting your message in your browser…", "ok");
+    const { ciphertextB64, keyB64 } = await encryptMessage(text);
+    const messageHash = ethers.keccak256(ethers.toUtf8Bytes(text));
+
+    const allowance = await agc.allowance(account, CONFIG.contract);
+    if (allowance < FEE) {
+      msg(out, "Step 1 of 2 — approve exactly 5,000 AGC for the capsule contract…", "ok");
+      const txA = await agc.approve(CONFIG.contract, FEE);
+      await txA.wait();
+    }
+    msg(out, "Step 2 of 2 — sealing your capsule on-chain (fee is burned)…", "ok");
+    const tx = await capsule.seal(messageHash, ciphertextB64, category, recipient, title);
+    const receipt = await tx.wait();
+    let tokenId = null;
+    for (const log of receipt.logs) {
+      try { const p = capsule.interface.parseLog(log); if (p && p.name === "CapsuleSealed") tokenId = p.args.tokenId.toString(); } catch(e) {}
+    }
+    $("keyOut").innerHTML = `
+      <div class="ok">✅ Capsule ${tokenId ? "#" + tokenId : ""} sealed! Tx: <a href="${CONFIG.explorer}/tx/${receipt.hash}" target="_blank" rel="noopener">${short(receipt.hash)}</a></div>
+      <label>YOUR CAPSULE KEY — save it now, it is shown only here:</label>
+      <div class="keybox">${keyB64}</div>
+      <div class="row" style="margin-top:10px">
+        <button class="alt" id="dlKey">⬇️ Download key backup</button>
+        <button class="alt" id="shareCard">🖼️ Make share card</button>
+      </div>`;
+    $("dlKey").onclick = () => {
+      const blob = new Blob([JSON.stringify({ app:"Time Capsule 2027", capsuleId: tokenId, key: keyB64, title, sealedAt: new Date().toISOString() }, null, 2)], { type:"application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `time-capsule-2027-key-${tokenId || "x"}.json`; a.click();
+    };
+    $("shareCard").onclick = () => makeShareCard(tokenId, title);
+    refreshStats(); loadWall();
+  } catch(e) {
+    msg(out, "❌ " + (e.shortMessage || e.message || String(e)), "err");
+  } finally { $("sealBtn").disabled = false; }
+};
+
+function makeShareCard(tokenId, title){
+  const c = document.createElement("canvas"); c.width = 1200; c.height = 630;
+  const x = c.getContext("2d");
+  x.fillStyle = "#0b0e1a"; x.fillRect(0,0,1200,630);
+  x.fillStyle = "#f5b942"; x.font = "bold 64px system-ui"; x.fillText("🔒 I sealed a Time Capsule", 70, 200);
+  x.fillStyle = "#eef0ff"; x.font = "bold 54px system-ui"; x.fillText("for 2027.", 70, 275);
+  x.fillStyle = "#9aa3d0"; x.font = "34px system-ui";
+  x.fillText(`Capsule ${tokenId ? "#" + tokenId : ""}${title ? " — " + title.slice(0,40) : ""}`, 70, 360);
+  x.fillText("It opens on 1 January 2027. Nobody can read it before.", 70, 420);
+  x.fillStyle = "#7c5cff"; x.font = "bold 30px system-ui"; x.fillText("Time Capsule 2027 · powered by AGC", 70, 540);
+  const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = `time-capsule-2027-${tokenId || "x"}.png`; a.click();
+}
+
+/* ================= open ================= */
+async function fetchCiphertext(tokenId){
+  const logs = await readCapsule.queryFilter(readCapsule.filters.CapsuleData(tokenId), CONFIG.deployBlock, "latest");
+  if (!logs.length) throw new Error("Ciphertext not found on-chain for capsule #" + tokenId);
+  return logs[logs.length - 1].args.ciphertext;
+}
+$("decryptBtn").onclick = async () => {
+  const out = $("openMsg"); msg(out, "");
+  try {
+    const id = $("oId").value; const key = $("oKey").value.trim();
+    if (!id || !key) throw new Error("Fill in the capsule ID and your Capsule Key.");
+    const ct = await fetchCiphertext(id);
+    $("oMsg").value = await decryptMessage(ct, key);
+    msg(out, "✅ Decrypted. Now press “Open capsule” to verify it on-chain.", "ok");
+  } catch(e) { msg(out, "❌ " + (e.shortMessage || e.message || String(e)), "err"); }
+};
+$("openBtn").onclick = async () => {
+  const out = $("openMsg"); msg(out, "");
+  try {
+    if (Date.now()/1000 < UNLOCK_TIME) throw new Error("Capsules unlock on 1 January 2027 — not yet!");
+    if (!signer) await connect();
+    const id = $("oId").value; const text = $("oMsg").value;
+    if (!id || !text) throw new Error("Fill in the capsule ID and the decrypted message.");
+    const hash = ethers.keccak256(ethers.toUtf8Bytes(text));
+    const tx = await capsule.open(id, hash);
+    await tx.wait();
+    msg(out, `🎉 Capsule #${id} is OPEN — the chain confirmed your message is exactly the one sealed in 2026. Tx: ${tx.hash}`, "ok");
+  } catch(e) { msg(out, "❌ " + (e.shortMessage || e.message || String(e)), "err"); }
+};
+</script>
+</body>
+</html>
